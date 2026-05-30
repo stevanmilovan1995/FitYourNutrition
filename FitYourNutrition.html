@@ -1,0 +1,537 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coach OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d0f0c;--panel:#161a13;--panel2:#1d2218;--line:#2c3326;--ink:#eef3e6;--mut:#8d977f;
+    --lime:#c7f464;--lime2:#a6e02e;--warn:#ffb14e;--bad:#ff6b5e;--ok:#9be15d;--rad:14px}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 100% -10%,#1c2417 0,transparent 60%),radial-gradient(700px 500px at -10% 110%,#1a2014 0,transparent 55%),var(--bg);
+    color:var(--ink);font-family:"DM Sans",sans-serif;line-height:1.45;padding:18px 14px 130px}
+  .wrap{max-width:820px;margin:0 auto}
+  h1{font-family:"Anton";font-weight:400;font-size:clamp(30px,7vw,46px);line-height:.92;margin:0;text-transform:uppercase}
+  h1 span{color:var(--lime)}
+  .sub{color:var(--mut);font-family:"DM Mono";font-size:12px;margin:6px 0 14px}
+  .tabs{display:flex;gap:6px;overflow:auto;margin-bottom:16px;padding-bottom:4px}
+  .tab{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .tab.on{background:var(--lime);color:#10140a;border-color:var(--lime)}
+  .page{display:none}.page.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin-bottom:14px}
+  .card h2{font-family:"Anton";font-weight:400;text-transform:uppercase;letter-spacing:.03em;font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .grid{display:grid;gap:10px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+  .fld label{display:block;font-family:"DM Mono";font-size:11px;color:var(--mut);margin-bottom:4px}
+  .fld input,.fld select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px 10px;font-family:"DM Mono";font-size:15px}
+  .fld input:focus,.fld select:focus{outline:none;border-color:var(--lime2)}
+  .macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .mac{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .mac .k{font-family:"DM Mono";font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+  .mac .v{font-family:"Anton";font-size:23px;color:var(--lime)}.mac .u{font-size:10px;color:var(--mut)}
+  .hint{font-family:"DM Mono";font-size:11px;color:var(--mut);margin-top:8px}
+  .note{background:var(--panel2);border-left:3px solid var(--lime2);border-radius:8px;padding:9px 11px;font-size:12.5px;color:#cfd8c2;margin-top:10px}
+  .seg{display:flex;gap:6px;margin-top:6px}
+  .segbtn{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:9px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"DM Sans"}
+  .segbtn.on{background:var(--lime);color:#10140a;border-color:var(--lime)}
+  .pill{display:inline-block;font-family:"DM Mono";font-size:11px;padding:3px 8px;border-radius:20px;border:1px solid var(--line);color:var(--mut)}
+  .saved{font-family:"DM Mono";font-size:11px;color:var(--ok);opacity:0;transition:.3s}.saved.on{opacity:1}
+  .dbhead{display:flex;justify-content:space-between;align-items:baseline}
+  .search{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px 11px;font-size:14px;margin-top:6px;font-family:"DM Sans"}
+  .search:focus{outline:none;border-color:var(--lime2)}
+  .dblist{max-height:360px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+  .dbrow{padding:8px 9px;border-bottom:1px solid var(--line)}.dbrow:last-child{border-bottom:none}
+  .dbrow .r1{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .dbrow .r2{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr auto;gap:6px;align-items:end;margin-bottom:6px}
+  .dbrow .nm{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:7px 9px;font-size:14px;font-weight:600;font-family:"DM Sans"}
+  .dbrow .nm:focus{outline:none;border-color:var(--lime2)}
+  .fw{display:flex;flex-direction:column;gap:2px}.fw label{font-family:"DM Mono";font-size:9px;color:var(--mut);text-transform:uppercase;padding-left:2px}
+  .dbrow input.num,.dbrow select.cat{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 5px;font-family:"DM Mono";font-size:12px;text-align:center}
+  .dbrow input.num:focus,.dbrow select.cat:focus{outline:none;border-color:var(--lime2)}
+  .dbrow .kc{font-family:"DM Mono";font-size:11px;color:var(--mut);text-align:center;line-height:1.1;padding-bottom:6px}
+  .mchips{display:flex;gap:5px;flex-wrap:wrap}
+  .mchip{font-family:"DM Mono";font-size:10px;padding:4px 8px;border-radius:14px;border:1px solid var(--line);color:var(--mut);cursor:pointer;background:var(--panel2)}
+  .mchip.on{background:#26331b;border-color:var(--lime2);color:var(--lime)}
+  .rm{background:none;border:none;color:var(--mut);font-size:15px;cursor:pointer}.rm:hover{color:var(--bad)}
+  .addgrid{display:grid;grid-template-columns:1.5fr 48px 48px 48px 1fr auto;gap:5px;margin-top:10px}
+  .addgrid input,.addgrid select{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font-family:"DM Mono";font-size:12px;width:100%}
+  .btn{background:var(--lime);color:#10140a;border:none;border-radius:9px;font-weight:700;cursor:pointer;padding:9px 14px;font-family:"DM Sans";font-size:14px}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .meal{margin-bottom:6px}
+  .mealhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .mealhead .nm{font-family:"Anton";font-size:16px;text-transform:uppercase}
+  .mtarget{font-family:"DM Mono";font-size:10.5px;color:var(--mut)}
+  .frow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}.frow:last-child{border-bottom:none}
+  .fname{flex:1 1 120px;font-weight:500;font-size:14px}
+  .fmac{font-family:"DM Mono";font-size:11px;color:var(--mut);flex:1 1 100%;order:5}
+  .gout{font-family:"Anton";font-size:19px;color:var(--lime);min-width:66px;text-align:right}.gout small{font-family:"DM Mono";font-size:11px;color:var(--mut);font-weight:400}
+  .fixwrap{display:flex;align-items:center;gap:4px;font-family:"DM Mono";font-size:11px;color:var(--mut)}
+  .fixwrap input{width:52px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px;font-family:"DM Mono";font-size:13px}.fixwrap input:disabled{opacity:.3}
+  .add{width:100%;margin-top:8px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:9px;font-size:13px}
+  .calc{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(0deg,#0d0f0c 60%,transparent);padding:12px 14px 18px;z-index:9}
+  .calc .inner{max-width:820px;margin:0 auto}
+  .calcbtn{width:100%;background:var(--lime);color:#10140a;border:none;border-radius:12px;padding:15px;font-family:"Anton";font-size:21px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+  .bar{height:9px;background:var(--panel2);border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%}
+  .srow{display:grid;grid-template-columns:60px 1fr 104px;gap:10px;align-items:center;margin:10px 0}
+  .srow .lab{font-family:"DM Mono";font-size:12px;color:var(--mut)}.srow .num{font-family:"DM Mono";font-size:13px;text-align:right}
+  .warn{background:#2a2113;border:1px solid #5a4316;color:var(--warn);border-radius:10px;padding:9px 11px;font-size:12.5px;margin-top:9px;font-family:"DM Mono"}
+  .good{background:#16240f;border-color:#2f5a16;color:var(--ok)}
+  .bad2{background:#2a1414;border-color:#5a1616;color:#ff8a7e}
+  .swap{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:9px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .swap .t{font-size:12.5px}.swap .t b{color:var(--lime)}
+  .mealsub{font-family:"DM Mono";font-size:11px;color:var(--mut);text-align:right;margin-top:6px}
+  .lvl{border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-align:center;background:var(--panel2);margin:5px auto}
+  .lvl b{font-family:"Anton";font-weight:400;text-transform:uppercase;display:block;font-size:15px;color:var(--lime)}.lvl small{font-family:"DM Mono";font-size:11px;color:var(--mut)}
+  table.wl{width:100%;border-collapse:collapse;margin-top:10px;font-family:"DM Mono";font-size:12px}
+  table.wl th,table.wl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}table.wl th{color:var(--mut);font-weight:400;font-size:10px;text-transform:uppercase}
+  input[type=range]{accent-color:var(--lime2);width:100%}
+  .chk{display:flex;align-items:center;gap:6px;font-family:"DM Mono";font-size:12px;color:var(--mut)}
+</style>
+<div class="wrap">
+  <h1>COACH <span>OS</span></h1>
+  <div class="sub">Cilj · makroi · obroci · praćenje — prilagođeno tvom nivou.</div>
+  <div class="tabs">
+    <button class="tab on" data-t="cilj">1 · Cilj</button>
+    <button class="tab" data-t="plan">2 · Plan</button>
+    <button class="tab" data-t="baza">3 · Baza</button>
+    <button class="tab" data-t="napredak">4 · Napredak</button>
+    <button class="tab" data-t="vodic">★ Vodič</button>
+  </div>
+
+  <!-- CILJ -->
+  <div class="page on" id="p-cilj">
+    <div class="card">
+      <div class="dbhead"><h2>🎚️ Nivo smernica</h2><span class="saved" id="sv1">✓ sačuvano</span></div>
+      <div class="seg"><button class="segbtn on" id="audGen">Generalna populacija</button><button class="segbtn" id="audAdv">Napredni / prep</button></div>
+      <div class="hint" id="audHint"></div>
+    </div>
+    <div class="card">
+      <h2>👤 Profil</h2>
+      <div class="grid g3">
+        <div class="fld"><label>Pol</label><select id="sex"><option value="m">Muški</option><option value="f">Ženski</option></select></div>
+        <div class="fld"><label>Godine</label><input id="age" type="number" value="30"></div>
+        <div class="fld"><label>Visina (cm)</label><input id="h" type="number" value="178"></div>
+        <div class="fld"><label>Težina (kg)</label><input id="w" type="number" value="88"></div>
+        <div class="fld"><label>% telesne masti (opc.)</label><input id="bf" type="number" step="0.5" placeholder="npr. 18"></div>
+        <div class="fld"><label>Aktivnost</label><select id="act">
+          <option value="sed">Sedeći</option><option value="light">Lagano</option><option value="mod" selected>Umereno</option><option value="high">Vrlo aktivan</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>🎯 Faza i cilj</h2>
+      <div class="fld"><label>Faza</label><select id="phase">
+        <option value="cut">Skidanje masti (cut)</option><option value="maintain">Održavanje</option>
+        <option value="gain">Čista masa (lean gain)</option><option value="recomp">Rekompozicija</option>
+        <option value="reverse">Reverse (izlazak iz cuta)</option></select></div>
+      <div class="fld" style="margin-top:10px"><label>Kalorije</label>
+        <div class="seg"><button class="segbtn on" id="modeAuto">Preračunaj</button><button class="segbtn" id="modeManual">Sam unosim</button></div></div>
+      <div id="autoBox"><div class="fld" style="margin-top:10px"><label>Brzina: <span id="rateLbl" class="pill"></span></label>
+        <div style="display:flex;align-items:center;gap:10px"><span class="hint">sporije</span><input id="rate" type="range" step="0.05"><span class="hint">brže</span></div></div></div>
+      <div id="manualBox" style="display:none"><div class="fld" style="margin-top:10px"><label>Ciljne kalorije (kcal/dan)</label><input id="manualKcal" type="number" value="2200"></div></div>
+      <div class="note" id="rateNote"></div>
+      <div id="cilWarn"></div>
+      <div class="macros">
+        <div class="mac"><div class="k">Potrošnja</div><div class="v"><span id="oTdee">–</span></div><div class="u">kcal</div></div>
+        <div class="mac"><div class="k">Cilj</div><div class="v" style="color:#fff"><span id="oKcal">–</span></div><div class="u">kcal</div></div>
+        <div class="mac"><div class="k">Promena</div><div class="v"><span id="oDelta">–</span></div><div class="u">kcal</div></div>
+        <div class="mac"><div class="k">≈ ned.</div><div class="v"><span id="oWk">–</span></div><div class="u">kg</div></div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:12px" onclick="startPhase()">▶ Započni / promeni fazu</button>
+      <div class="hint" id="phaseStartHint"></div>
+    </div>
+    <div class="card">
+      <h2>🥩 Makroi</h2>
+      <div class="fld"><label>Protein: <span id="pLbl"></span></label><input id="ppk" type="range" step="0.1"></div>
+      <div class="fld" style="margin-top:8px"><label>Raspodela masti/UH</label>
+        <div class="seg"><button class="segbtn on" id="splitFat">Masti g/kg</button><button class="segbtn" id="splitRatio">Odnos UH:masti</button></div></div>
+      <div id="fatBox" class="fld" style="margin-top:8px"><label>Masti: <span id="fLbl"></span></label><input id="fpk" type="range" min="0.4" max="1.4" step="0.05"></div>
+      <div id="ratioBox" class="fld" style="margin-top:8px;display:none"><label>UH udeo ostatka: <span id="cLbl"></span></label><input id="carbPct" type="range" min="35" max="75" step="5" value="60"></div>
+      <div class="macros">
+        <div class="mac"><div class="k">Protein</div><div class="v"><span id="mP">–</span></div><div class="u">g</div></div>
+        <div class="mac"><div class="k">Masti</div><div class="v"><span id="mF">–</span></div><div class="u">g</div></div>
+        <div class="mac"><div class="k">UH</div><div class="v"><span id="mC">–</span></div><div class="u">g</div></div>
+        <div class="mac"><div class="k">Vlakna</div><div class="v"><span id="mFib">–</span></div><div class="u">g cilj</div></div>
+      </div>
+      <div id="macWarn"></div>
+      <div class="note" id="macGuide"></div>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="page" id="p-plan">
+    <div class="card">
+      <h2>🍽️ Struktura dana</h2>
+      <div class="grid g2">
+        <div class="fld"><label>Broj obroka</label><select id="nMeals"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="fld"><label>Trening je</label><select id="trainMeal"></select></div>
+      </div>
+      <div class="note">Protein ravnomerno po obrocima, UH oko treninga, masti niže u trening-obroku. Garantuje se dnevni zbir.</div>
+    </div>
+    <div class="card">
+      <div class="dbhead"><h2>💾 Sačuvani planovi</h2><span class="saved" id="svTpl">✓</span></div>
+      <div class="addgrid" style="grid-template-columns:1fr auto;margin-top:6px"><input id="tplName" placeholder="naziv plana"><button class="btn" onclick="saveTpl()">💾 Sačuvaj</button></div>
+      <div id="tplList"></div>
+    </div>
+    <div id="mealCards"></div>
+    <datalist id="foodlist"></datalist>
+    <div class="card" id="dayResult" style="display:none"><h2>📊 Rezultat dana</h2><div id="bars"></div><div id="warns"></div><div id="swaps"></div></div>
+  </div>
+
+  <!-- BAZA -->
+  <div class="page" id="p-baza">
+    <div class="card">
+      <div class="dbhead"><h2>🗄️ Baza namirnica</h2><span class="saved" id="sv2">✓ sačuvano</span></div>
+      <div class="hint">Vrednosti na 100 g (sirovo/suvo), 2 decimale. Oznake obroka određuju gde se nudi i predlaže zamena: D=doručak, R=ručak, V=večera, U=užina.</div>
+      <input id="dbSearch" class="search" placeholder="🔍 pretraži…" oninput="dbQuery=this.value;renderDB()">
+      <div class="dblist" id="dblist"></div>
+      <div class="addgrid"><input id="an" placeholder="naziv"><input id="ap" type="number" step="0.01" placeholder="P"><input id="am" type="number" step="0.01" placeholder="M"><input id="ac" type="number" step="0.01" placeholder="UH">
+        <select id="acat"><option value="P">Protein</option><option value="C">UH</option><option value="U">Voće</option><option value="F">Mast</option><option value="V">Povrće/ost.</option></select>
+        <button class="btn" onclick="dbAdd()">+ dodaj</button></div>
+    </div>
+  </div>
+
+  <!-- NAPREDAK -->
+  <div class="page" id="p-napredak">
+    <div class="card">
+      <div class="dbhead"><h2>📈 Dnevna kilaža</h2><span class="saved" id="sv3">✓</span></div>
+      <div class="hint">Unosi jutarnju težinu SVAKI dan (na prazan stomak). Prva korekcija ide posle 2 nedelje praćenja, zatim se procenjuje na nedeljnom nivou.</div>
+      <div class="addgrid" style="grid-template-columns:1fr 1fr auto">
+        <div class="fld"><label>Datum</label><input id="wDate" type="date"></div>
+        <div class="fld"><label>Težina (kg)</label><input id="wVal" type="number" step="0.1"></div>
+        <button class="btn" style="align-self:end" onclick="addWeight()">+ upiši</button></div>
+      <label class="chk" id="pmsWrap" style="margin-top:8px;display:none"><input type="checkbox" id="wPms"> Danas sam u PMS/menstruaciji (zadržavanje vode)</label>
+      <div id="wChart"></div><div id="weightTable"></div><div id="adaptBox"></div>
+    </div>
+    <div class="card">
+      <div class="dbhead"><h2>📐 Nedeljni obimi (cm)</h2><span class="saved" id="svMeas">✓</span></div>
+      <div class="hint">Jednom nedeljno, isti uslovi (jutro, opušteno). Promene obima često pokažu napredak i kad kilaža stoji.</div>
+      <div id="measForm"></div>
+      <div id="measTable"></div>
+    </div>
+    <div class="card"><h2>🔄 Faza</h2><div id="phaseBox"></div></div>
+  </div>
+
+  <!-- VODIČ -->
+  <div class="page" id="p-vodic">
+    <div class="card"><h2>★ Hijerarhija prioriteta</h2>
+      <div class="lvl" style="width:55%"><b>Kalorije</b><small>određuju smer</small></div>
+      <div class="lvl" style="width:68%"><b>Makroi</b><small>protein → masti → UH</small></div>
+      <div class="lvl" style="width:80%"><b>Timing & obroci</b><small>UH oko treninga</small></div>
+      <div class="lvl" style="width:90%"><b>Suplementi</b><small>dodatak</small></div>
+      <div class="lvl" style="width:100%"><b>Doslednost</b><small>temelj</small></div>
+    </div>
+    <div class="card"><h2>👥 Generalna vs napredni</h2>
+      <div class="note"><b>Generalna populacija:</b> protein po telesnoj masi, umerene brzine, jednostavnije. Cilj — zdravo, održivo, bez ekstrema.</div>
+      <div class="note"><b>Napredni / prep:</b> protein po nemasnoj masi (traži % masti), konzervativnije brzine radi čuvanja mišića, opcija odnosa UH:masti, strukturisani diet break i reverse na izlazu. Žene: niži, oprezniji opseg brzine i viši floor masti zbog hormona; trend težine je manje linearan (voda oko ciklusa).</div>
+    </div>
+    <div class="card"><h2>🔁 Diet break · refeed · reverse</h2>
+      <div class="note"><b>Diet break:</b> na svakih nekoliko nedelja cuta — blok na održavanju (smanjuje adaptaciju i zamor).</div>
+      <div class="note"><b>Refeed:</b> kraći dan viših UH unutar bloka, lakša varijanta od punog breaka.</div>
+      <div class="note"><b>Reverse:</b> na kraju cuta kalorije se dižu postepeno, nedelju po nedelju, da se ograniči vraćanje masti i oporavi potrošnja.</div>
+    </div>
+  </div>
+</div>
+<div class="calc"><div class="inner"><button class="calcbtn" onclick="solveDay()">⚡ Izračunaj gramaže</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEYS={prof:"co4_prof",db:"co4_db",plan:"co4_plan",wl:"co4_wl",cfg:"co4_cfg",ph:"co4_phase",tpl:"co4_tpl",meas:"co4_meas",phist:"co4_phist"};
+const HASWS=(typeof window!=='undefined'&&window.storage&&typeof window.storage.get==='function');
+async function sset(k,v){const s=JSON.stringify(v);try{if(HASWS){await window.storage.set(k,s,false);return;}}catch(e){}try{localStorage.setItem(k,s);}catch(e){}}
+async function sget(k){try{if(HASWS){const r=await window.storage.get(k,false);if(r&&r.value)return JSON.parse(r.value);return null;}}catch(e){}try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v);}catch(e){}return null;}
+function flash(id){const s=$(id);if(!s)return;s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1100);}
+
+/* ===== engine (validated) ===== */
+const ACT={sed:1.2,light:1.375,mod:1.55,high:1.725};
+const bmr=(s,w,h,a)=>s==='m'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;
+const tdee=p=>Math.round(bmr(p.sex,p.w,p.h,p.age)*ACT[p.act]);
+const ageIdx=a=>a<30?0:a<40?1:a<50?2:a<60?3:4;
+function proteinTbl(age,def){const t=def?[[2.2,2.4],[2.4,2.8],[2.8,3.1],[3.1,3.5],[3.5,3.8]]:[[1.8,2.0],[2.0,2.3],[2.3,2.6],[2.6,2.9],[2.9,3.2]];const r=t[ageIdx(age)];return{r,mid:(r[0]+r[1])/2};}
+const fatFloor=p=>Math.round(p.w*(p.sex==='f'?0.8:0.5));
+function rateBand(p){const aud=p.audience,ph=p.phase,sex=p.sex;
+  if(ph==='cut'){if(aud==='advanced')return{min:-1.0,max:0,rec:sex==='f'?[-0.7,-0.35]:[-0.8,-0.4],def:sex==='f'?-0.45:-0.6};return{min:-1.2,max:0,rec:sex==='f'?[-0.8,-0.4]:[-1.0,-0.5],def:sex==='f'?-0.5:-0.7};}
+  if(ph==='gain'){if(aud==='advanced')return{min:0,max:0.6,rec:[0.2,0.4],def:0.25};return{min:0,max:0.75,rec:[0.25,0.5],def:0.35};}
+  if(ph==='reverse')return{min:0,max:0.2,rec:[0,0.1],def:0.05};
+  return{min:-0.15,max:0.15,rec:[-0.05,0.05],def:0};}
+const useLBM=p=>p.audience==='advanced'&&p.bf>0;
+function isDeficit(p){if(p.mode==='manual')return p.manualKcal<tdee(p);return p.rate<0||p.phase==='cut';}
+function proteinInfo(p){const def=isDeficit(p);
+  if(useLBM(p)){const lbm=p.w*(1-p.bf/100),t=proteinTbl(p.age,def);return{basis:'LBM',unit:'g/kg LBM',rec:t.r,P:Math.round(lbm*p.ppk),lbm};}
+  const rec=def?[1.8,2.2]:[1.6,2.0];return{basis:'BW',unit:'g/kg telesne',rec,P:Math.round(p.w*p.ppk)};}
+function calorieTarget(p){const t=tdee(p);
+  if(p.mode==='manual')return{tdee:t,kcal:Math.max(0,Math.round(p.manualKcal||t)),delta:Math.round((p.manualKcal||t)-t)};
+  const d=Math.round((p.rate/100)*p.w*7700/7);return{tdee:t,kcal:Math.max(0,t+d),delta:d};}
+function macros(p,kcal){const pi=proteinInfo(p);let P=pi.P,F,C,floor=fatFloor(p);
+  if(p.split==='ratio'){const rem=kcal-P*4;let fc=Math.round(rem*(1-p.carbPct/100)/9);if(fc<floor)fc=floor;F=fc;C=Math.round((kcal-P*4-F*9)/4);}
+  else{F=Math.max(Math.round(p.w*p.fpk),floor);C=Math.round((kcal-P*4-F*9)/4);}
+  return{P,F,C:Math.max(0,C),fib:Math.round(kcal/1000*14),floor,pi};}
+function distribute(P,F,C,n,ti){const pf=1/n;let cw=Array(n).fill(1),fw=Array(n).fill(1);
+  if(ti>=0){cw[ti]*=1.6;if(ti-1>=0)cw[ti-1]*=1.3;fw[ti]*=0.5;if(ti-1>=0)fw[ti-1]*=0.7;}
+  const cs=cw.reduce((a,b)=>a+b,0),fs=fw.reduce((a,b)=>a+b,0);
+  return Array.from({length:n},(_,i)=>({P:Math.round(P*pf),C:Math.round(C*cw[i]/cs),F:Math.round(F*fw[i]/fs)}));}
+
+/* ===== profile ===== */
+let prof={sex:'m',age:30,h:178,w:88,bf:0,act:'mod',audience:'general',phase:'cut',mode:'auto',rate:-0.7,manualKcal:2200,ppk:2.0,fpk:0.8,split:'fatfloor',carbPct:60};
+function defaultsForPhase(){const rb=rateBand(prof);prof.rate=rb.def;
+  if(useLBM(prof))prof.ppk=proteinTbl(prof.age,isDeficit(prof)).mid;
+  else prof.ppk=(prof.phase==='cut'?(prof.audience==='advanced'?2.2:2.0):1.8);
+  prof.fpk=prof.sex==='f'?0.9:0.8;}
+const RATEINFO={
+  cut:'Cut: gubitak masti uz održavanje mišića. Sporije = više sačuvanog mišića; ne ide u suficit.',
+  maintain:'Održavanje: težina stabilna (~0). Baza za snagu i za reverse.',
+  gain:'Lean gain: blagi suficit, spor i čist dobitak mišića.',
+  recomp:'Rekompozicija: oko održavanja, visok protein; mišić gore / mast dole, sporo ali čisto.',
+  reverse:'Reverse: postepeno dizanje kalorija nedelju po nedelju (mali korak) da se ograniči vraćanje masti.'};
+function macGuide(){const adv=prof.audience==='advanced',sex=prof.sex;
+  const pi=proteinInfo(prof);
+  let s=`<b>Protein:</b> preporuka ${pi.rec[0]}–${pi.rec[1]} ${pi.unit}`+(pi.basis==='LBM'?' (po nemasnoj masi).':'.');
+  if(adv&&!useLBM(prof))s+=' Unesi % telesne masti za precizniji proračun po nemasnoj masi.';
+  s+=`<br><b>Masti:</b> floor ${prof.sex==='f'?'0.8':'0.5'} g/kg`+(sex==='f'?' (viši kod žena zbog hormona).':'.')+' UH = ostatak (gorivo za trening).';
+  return s;}
+function readProfile(){prof.sex=$('sex').value;prof.age=+$('age').value;prof.h=+$('h').value;prof.w=+$('w').value;prof.bf=+$('bf').value||0;prof.act=$('act').value;
+  prof.phase=$('phase').value;prof.rate=+$('rate').value;prof.manualKcal=+$('manualKcal').value;prof.ppk=+$('ppk').value;prof.fpk=+$('fpk').value;prof.carbPct=+$('carbPct').value;}
+function cilNotes(){let n=[];const ct=calorieTarget(prof),t=ct.tdee,k=ct.kcal,d=ct.delta;const lowFloor=prof.sex==='f'?1200:1500;
+  if(prof.phase==='cut'){
+    if(prof.mode==='auto'){const rb=rateBand(prof),r=prof.rate;if(r>rb.rec[1])n.push(['Sporije od preporuke za tvoj nivo — spor napredak (tvoj izbor).','warn']);else if(r<rb.rec[0])n.push(['Brže od preporuke za tvoj nivo — veći rizik gubitka mišića.','warn']);}
+    else if(d>=0)n.push(['Kalorije na/iznad potrošnje (~'+t+'), a faza je cut.','bad']);
+    if(t-k>t*0.25)n.push(['Deficit preko 25% potrošnje — agresivno, razmotri sporiju brzinu.','warn']);
+    if(k<lowFloor)n.push(['Vrlo nisko ('+k+' kcal) — bolje sporija brzina ili više kretanja nego ekstreman rez.','warn']);
+  }else if(prof.phase==='gain'){
+    if(prof.mode==='auto'){const rb=rateBand(prof),r=prof.rate;if(r<rb.rec[0])n.push(['Sporije od preporuke — vrlo spor dobitak.','warn']);else if(r>rb.rec[1])n.push(['Brže od preporuke — više masti uz mišić.','warn']);}
+    else if(d<=0)n.push(['Deficit, a faza je masa (treba iznad ~'+t+').','bad']);
+  }
+  const m=macros(prof,k);if(prof.split==='ratio'&&m.F<=m.floor)n.push(['Masti na floor-u ('+m.floor+' g) — smanji UH udeo ako želiš više masti.','warn']);
+  return n;}
+function renderCilj(){const ct=calorieTarget(prof),m=macros(prof,ct.kcal),pi=m.pi;
+  $('oTdee').textContent=ct.tdee;$('oKcal').textContent=ct.kcal;$('oDelta').textContent=(ct.delta>0?'+':'')+ct.delta;$('oWk').textContent=(ct.delta*7/7700).toFixed(2);
+  $('mP').textContent=m.P;$('mF').textContent=m.F;$('mC').textContent=m.C;$('mFib').textContent=m.fib;
+  $('rateLbl').textContent=(prof.rate>0?'+':'')+prof.rate+' %/ned';
+  $('pLbl').textContent=prof.ppk.toFixed(1)+' '+pi.unit+' ('+m.P+' g)';
+  $('fLbl').textContent=prof.fpk.toFixed(2)+' g/kg ('+m.F+' g)';
+  $('cLbl').textContent=prof.carbPct+'% UH';
+  $('rateNote').textContent=RATEINFO[prof.phase];
+  $('macWarn').innerHTML='';$('macGuide').innerHTML=macGuide();
+  $('cilWarn').innerHTML=cilNotes().map(x=>`<div class="warn ${x[1]==='bad'?'bad2':''}">⚠ ${x[0]}</div>`).join('');}
+function curTargets(){const ct=calorieTarget(prof),m=macros(prof,ct.kcal);return{P:m.P,M:m.F,C:m.C,K:ct.kcal};}
+function syncProteinSlider(){const pi=proteinInfo(prof),rb=rateBand(prof);
+  if(useLBM(prof)){$('ppk').min=pi.rec[0];$('ppk').max=pi.rec[1];$('ppk').step=0.05;}else{$('ppk').min=1.4;$('ppk').max=2.8;$('ppk').step=0.1;}
+  $('rate').min=rb.min;$('rate').max=rb.max;}
+function applyAudienceUI(){$('audGen').classList.toggle('on',prof.audience==='general');$('audAdv').classList.toggle('on',prof.audience==='advanced');
+  $('audHint').textContent=prof.audience==='advanced'?'Napredni: protein po nemasnoj masi, konzervativnije brzine, odnos UH:masti, diet break/reverse.':'Generalna: jednostavno, umereno i održivo. Protein po telesnoj masi.';
+  $('pmsWrap').style.display=prof.sex==='f'?'flex':'none';}
+
+/* ===== food DB (with meal classification) ===== */
+const M_ALL={b:1,l:1,d:1,s:1};
+const DEFAULTS=[
+ {n:"Pileća prsa",p:23,m:2,c:0,cat:"P",meals:{b:0,l:1,d:1,s:0}},{n:"Svinjski file",p:21,m:4,c:0,cat:"P",meals:{b:0,l:1,d:1,s:0}},
+ {n:"Oslić",p:17,m:1,c:0,cat:"P",meals:{b:0,l:1,d:1,s:0}},{n:"Tunjevina (ceđena)",p:26,m:1,c:0,cat:"P",meals:{b:0,l:1,d:1,s:1}},
+ {n:"Mlevena junetina",p:20,m:15,c:0,cat:"P",meals:{b:0,l:1,d:1,s:0}},{n:"Juneći ćevapi",p:18,m:18,c:2,cat:"P",meals:{b:0,l:1,d:1,s:0}},
+ {n:"Jaja (cela)",p:13,m:11,c:1,cat:"P",meals:{b:1,l:0,d:1,s:1}},{n:"Whey protein",p:78,m:6,c:9,cat:"P",meals:{b:1,l:0,d:1,s:1}},
+ {n:"Pirinač (suv)",p:7,m:0.7,c:80,cat:"C",meals:{b:0,l:1,d:1,s:0}},{n:"Testenina (suva)",p:13,m:1.5,c:73,cat:"C",meals:{b:0,l:1,d:1,s:0}},
+ {n:"Integralni hleb",p:9,m:3,c:45,cat:"C",meals:{b:1,l:1,d:1,s:1}},{n:"Krompir",p:2,m:0.1,c:16,cat:"C",meals:{b:0,l:1,d:1,s:0}},
+ {n:"Ovsene pahuljice",p:13,m:7,c:60,cat:"C",meals:{b:1,l:0,d:1,s:1}},{n:"Nestle Cornflakes",p:7,m:0.9,c:84,cat:"C",meals:{b:1,l:0,d:0,s:1}},
+ {n:"Med",p:0,m:0,c:82,cat:"C",meals:{b:1,l:0,d:1,s:1}},{n:"Banana",p:1,m:0.3,c:23,cat:"U",meals:{b:1,l:0,d:1,s:1}},
+ {n:"Jagode",p:0.7,m:0.3,c:8,cat:"U",meals:{b:1,l:0,d:1,s:1}},{n:"Jabuka",p:0.3,m:0.2,c:14,cat:"U",meals:{b:1,l:0,d:0,s:1}},
+ {n:"Maslinovo ulje",p:0,m:100,c:0,cat:"F",meals:{b:0,l:1,d:1,s:0}},{n:"Orasi",p:15,m:65,c:14,cat:"F",meals:{b:1,l:0,d:1,s:1}},
+ {n:"Slanina",p:12,m:40,c:0,cat:"F",meals:{b:1,l:0,d:0,s:0}},{n:"Gauda sir",p:25,m:27,c:0,cat:"F",meals:{b:1,l:0,d:0,s:1}},
+ {n:"Frikom meksička",p:3,m:1,c:14,cat:"V",meals:{b:0,l:1,d:1,s:0}},{n:"Frikom kineska",p:2,m:0.5,c:6,cat:"V",meals:{b:0,l:1,d:1,s:0}},
+ {n:"Paradajz",p:0.9,m:0.2,c:3.9,cat:"V",meals:{b:0,l:1,d:1,s:0}},{n:"Krastavac",p:0.7,m:0.1,c:3.6,cat:"V",meals:{b:0,l:1,d:1,s:0}},
+ {n:"Balans kefir",p:3.3,m:1.5,c:4,cat:"V",meals:{b:1,l:0,d:1,s:1}}];
+const ANCHOR={P:150,C:80,U:150,F:15,V:200},CATLBL={P:"Proteini",C:"Ugljeni hidrati",U:"Voće",F:"Masti",V:"Povrće / ostalo"};
+const MTYPES=[['b','D'],['l','R'],['d','V'],['s','U']];
+let DB=[],dbQuery='';const kc100=f=>f.p*4+f.m*9+f.c*4,ancOf=f=>ANCHOR[f.cat]||100;
+function sortDB(){DB.sort((a,b)=>a.cat===b.cat?a.n.localeCompare(b.n):"PCUFV".indexOf(a.cat)-"PCUFV".indexOf(b.cat));}
+function updateFoodList(){const dl=$('foodlist');if(dl)dl.innerHTML=DB.map(f=>`<option value="${String(f.n).replace(/"/g,'&quot;')}">`).join('');}
+function dbAdd(){const n=$('an').value.trim();if(!n)return;if(DB.some(f=>f.n.toLowerCase()===n.toLowerCase())){alert("Već postoji.");return;}
+  const r2=x=>Math.round((+x||0)*100)/100;DB.push({n,p:r2($('ap').value),m:r2($('am').value),c:r2($('ac').value),cat:$('acat').value,meals:{...M_ALL}});
+  $('an').value='';['ap','am','ac'].forEach(i=>$(i).value='');sortDB();sset(KEYS.db,DB);flash('sv2');renderDB();renderMealCards();}
+function dbDelI(i){DB.splice(i,1);sset(KEYS.db,DB);renderDB();renderMealCards();}
+function syncMealCopies(){MEALS.forEach(m=>m.items.forEach(it=>{const f=DB.find(x=>x.n===it.f.n);if(f){it.f.p=f.p;it.f.m=f.m;it.f.c=f.c;it.f.cat=f.cat;it.f.meals=f.meals;}}));savePlan();}
+function dbSetNum(i,fld,v){const f=DB[i];if(!f)return;f[fld]=Math.round((+v||0)*100)/100;sset(KEYS.db,DB);flash('sv2');syncMealCopies();const rows=$('dblist').querySelectorAll('.dbrow');if(rows[i]){const k=rows[i].querySelector('.kc');if(k)k.innerHTML=kc100(f).toFixed(0)+'<br>kcal';}}
+function dbSetCat(i,v){const f=DB[i];if(!f)return;f.cat=v;sset(KEYS.db,DB);flash('sv2');syncMealCopies();renderMealCards();}
+function dbToggleMeal(i,mt){const f=DB[i];if(!f)return;f.meals[mt]=f.meals[mt]?0:1;sset(KEYS.db,DB);flash('sv2');syncMealCopies();renderDB();renderMealCards();}
+function dbSetName(i,v){const f=DB[i];if(!f)return;v=v.trim();if(!v){renderDB();return;}if(DB.some((x,j)=>j!==i&&x.n.toLowerCase()===v.toLowerCase())){alert("Već postoji.");renderDB();return;}
+  const old=f.n;f.n=v;MEALS.forEach(m=>m.items.forEach(it=>{if(it.f.n===old)it.f.n=v;}));TPL.forEach(t=>t.meals.forEach(m=>m.items.forEach(it=>{if(it.n===old)it.n=v;})));sset(KEYS.tpl,TPL);sset(KEYS.db,DB);flash('sv2');savePlan();renderDB();renderMealCards();renderTpls();}
+function renderDB(){const l=$('dblist');l.innerHTML='';updateFoodList();const q=(dbQuery||'').trim().toLowerCase();const CN={P:'Protein',C:'UH',U:'Voće',F:'Mast',V:'Povrće'};
+  DB.forEach((f,i)=>{if(q&&!f.n.toLowerCase().includes(q))return;if(!f.meals)f.meals={...M_ALL};
+    const r=document.createElement('div');r.className='dbrow';
+    const opts=['P','C','U','F','V'].map(c=>`<option value="${c}" ${f.cat===c?'selected':''}>${CN[c]}</option>`).join('');
+    const chips=MTYPES.map(([mt,lb])=>`<span class="mchip ${f.meals[mt]?'on':''}" onclick="dbToggleMeal(${i},'${mt}')">${lb}</span>`).join('');
+    r.innerHTML=`<div class="r1"><input class="nm" value="${String(f.n).replace(/"/g,'&quot;')}" onchange="dbSetName(${i},this.value)"><button class="rm" onclick="dbDelI(${i})">🗑</button></div>
+      <div class="r2"><div class="fw"><label>P/100</label><input class="num" type="number" step="0.01" value="${f.p}" onchange="dbSetNum(${i},'p',this.value)"></div>
+        <div class="fw"><label>M/100</label><input class="num" type="number" step="0.01" value="${f.m}" onchange="dbSetNum(${i},'m',this.value)"></div>
+        <div class="fw"><label>UH/100</label><input class="num" type="number" step="0.01" value="${f.c}" onchange="dbSetNum(${i},'c',this.value)"></div>
+        <div class="fw"><label>Kat.</label><select class="cat" onchange="dbSetCat(${i},this.value)">${opts}</select></div>
+        <div class="kc">${kc100(f).toFixed(0)}<br>kcal</div></div>
+      <div class="mchips">${chips}</div>`;l.appendChild(r);});}
+
+/* ===== meals ===== */
+const MEALNAMES={2:["Obrok 1","Obrok 2"],3:["Doručak","Ručak","Večera"],4:["Doručak","Ručak","Užina","Večera"],5:["Doručak","Užina 1","Ručak","Užina 2","Večera"],6:["Doručak","Užina 1","Ručak","Užina 2","Večera","Pre spavanja"]};
+function mealType(name){if(/Doru/.test(name))return'b';if(/Ru/.test(name))return'l';if(/Več|Vec/.test(name))return'd';return's';}
+let cfg={n:3,trainMeal:2},MEALS=[],uid=1;
+function ensureMeals(){const names=MEALNAMES[cfg.n],old=MEALS;MEALS=names.map((nm,i)=>({name:nm,type:mealType(nm),items:(old[i]?old[i].items:[])}));}
+function fillTrainSelect(){const s=$('trainMeal');s.innerHTML='<option value="-1">Ne treniram</option>'+MEALNAMES[cfg.n].map((nm,i)=>`<option value="${i}">posle: ${nm}</option>`).join('');s.value=String(cfg.trainMeal);}
+function addItem(mi,name,fixed=false,fixedG=0){const f=DB.find(x=>x.n===name);if(!f)return;const c={n:f.n,p:f.p,m:f.m,c:f.c,cat:f.cat,meals:f.meals||{...M_ALL}};
+  MEALS[mi].items.push({id:uid++,f:c,fixed,fixedG:fixedG||ancOf(c),g:null,P:0,M:0,C:0,K:0});savePlan();renderMealCards();}
+function toggleFix(mi,id,v){MEALS[mi].items.find(x=>x.id===id).fixed=v;savePlan();renderMealCards();}
+function setFix(mi,id,v){MEALS[mi].items.find(x=>x.id===id).fixedG=+v;savePlan();}
+function rmItem(mi,id){MEALS[mi].items=MEALS[mi].items.filter(x=>x.id!==id);savePlan();renderMealCards();}
+function savePlan(){sset(KEYS.plan,MEALS.map(m=>({name:m.name,items:m.items.map(it=>({n:it.f.n,fixed:it.fixed,fixedG:it.fixedG}))})));}
+let mealTargets=[];
+function renderMealTargets(){const t=curTargets();mealTargets=distribute(t.P,t.M,t.C,cfg.n,cfg.trainMeal);}
+function renderMealCards(){renderMealTargets();const wrap=$('mealCards');wrap.innerHTML='';
+  MEALS.forEach((meal,mi)=>{const tg=mealTargets[mi]||{P:0,F:0,C:0};const card=document.createElement('div');card.className='card meal';
+    const has=meal.items.some(i=>i.g!=null);
+    const sub=has?`<div class="mealsub">Σ ${meal.items.reduce((s,i)=>s+i.P,0).toFixed(0)} P · ${meal.items.reduce((s,i)=>s+i.M,0).toFixed(0)} M · ${meal.items.reduce((s,i)=>s+i.C,0).toFixed(0)} UH</div>`:'';
+    card.innerHTML=`<div class="mealhead"><span class="nm">${meal.name}</span><span class="mtarget">cilj ~${tg.P} P · ${tg.F} M · ${tg.C} UH${mi===cfg.trainMeal?' · 🏋️':''}</span></div><div class="rows"></div>${sub}`;
+    wrap.appendChild(card);const rows=card.querySelector('.rows');
+    meal.items.forEach(it=>{const r=document.createElement('div');r.className='frow';
+      const g=it.g==null?'<span class="gout"><small>— g</small></span>':`<span class="gout">${it.g}<small> g</small></span>`;
+      const mt=it.g==null?`<div class="fmac">${kc100(it.f).toFixed(0)} kcal/100g</div>`:`<div class="fmac">${it.P.toFixed(1)} P · ${it.M.toFixed(1)} M · ${it.C.toFixed(1)} UH · ${it.K.toFixed(0)} kcal</div>`;
+      r.innerHTML=`<span class="fname">${it.f.n}</span><span class="fixwrap"><label><input type="checkbox" ${it.fixed?'checked':''} onchange="toggleFix(${mi},${it.id},this.checked)"> fiks</label><input type="number" value="${it.fixedG}" ${it.fixed?'':'disabled'} onchange="setFix(${mi},${it.id},this.value)"> g</span>${g}<button class="rm" onclick="rmItem(${mi},${it.id})">✕</button>${mt}`;rows.appendChild(r);});
+    const inp=document.createElement('input');inp.className='add';inp.setAttribute('list','foodlist');inp.placeholder='🔍 pretraži i dodaj…';
+    inp.onchange=()=>{const v=inp.value.trim();if(DB.find(f=>f.n===v)){addItem(mi,v);inp.value='';}};card.appendChild(inp);});}
+$('nMeals').addEventListener('change',()=>{cfg.n=+$('nMeals').value;if(cfg.trainMeal>=cfg.n)cfg.trainMeal=cfg.n-1;ensureMeals();fillTrainSelect();sset(KEYS.cfg,cfg);renderMealCards();});
+$('trainMeal').addEventListener('change',()=>{cfg.trainMeal=+$('trainMeal').value;sset(KEYS.cfg,cfg);renderMealCards();});
+
+/* ===== templates ===== */
+let TPL=[];
+function saveTpl(){const nm=$('tplName').value.trim()||('Plan '+(TPL.length+1));TPL.push({name:nm,n:cfg.n,trainMeal:cfg.trainMeal,meals:MEALS.map(m=>({name:m.name,items:m.items.map(it=>({n:it.f.n,fixed:it.fixed,fixedG:it.fixedG}))}))});$('tplName').value='';sset(KEYS.tpl,TPL);renderTpls();flash('svTpl');}
+function delTpl(i){TPL.splice(i,1);sset(KEYS.tpl,TPL);renderTpls();}
+function loadTpl(i){const t=TPL[i];if(!t)return;cfg.n=t.n;cfg.trainMeal=(t.trainMeal!=null?t.trainMeal:t.n-1);$('nMeals').value=cfg.n;ensureMeals();fillTrainSelect();MEALS.forEach(m=>m.items=[]);
+  t.meals.forEach((m,mi)=>{if(!MEALS[mi])return;MEALS[mi].name=m.name;m.items.forEach(it=>{if(DB.find(f=>f.n===it.n))addItem(mi,it.n,it.fixed,it.fixedG);});});sset(KEYS.cfg,cfg);savePlan();renderMealCards();alert('Plan „'+t.name+'" učitan. Klikni ⚡ Izračunaj.');}
+function renderTpls(){const l=$('tplList');if(!l)return;if(!TPL.length){l.innerHTML='<div class="hint" style="margin-top:8px">Još nema sačuvanih planova.</div>';return;}
+  l.innerHTML=TPL.map((t,i)=>`<div class="frow"><span class="fname">${t.name} <span class="pill">${t.n} obroka</span></span><button class="btn ghost" onclick="loadTpl(${i})">Učitaj</button><button class="rm" onclick="delTpl(${i})">🗑</button></div>`).join('');}
+
+/* ===== solver ===== */
+function solveLinear(H,b){const n=b.length,A=H.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];if(Math.abs(A[c][c])<1e-12)A[c][c]=1e-9;for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k];}}return A.map((r,i)=>r[n]/A[i][i]);}
+function solveItems(items,T){let cP=0,cM=0,cC=0;items.filter(i=>i.fixed).forEach(i=>{cP+=i.f.p*i.fixedG/100;cM+=i.f.m*i.fixedG/100;cC+=i.f.c*i.fixedG/100;});
+  const free=items.filter(i=>!i.fixed),g=new Map();items.filter(i=>i.fixed).forEach(i=>g.set(i,i.fixedG));
+  if(free.length){const wP=8,wM=2,wC=1.6,lam=0.004,TP=Math.max(T.P,1),TM=Math.max(T.M,1),TC=Math.max(Math.abs(T.C),1);
+    const wm=[wP/(TP*TP),wM/(TM*TM),wC/(TC*TC)],co=free.map(i=>[i.f.p/100,i.f.m/100,i.f.c/100]),rs=[T.P-cP,T.M-cM,T.C-cC];
+    let act=free.map((_,j)=>j),x=new Array(free.length).fill(0);
+    for(let pass=0;pass<free.length+2;pass++){const n=act.length;if(!n)break;const H=Array.from({length:n},()=>new Array(n).fill(0)),b=new Array(n).fill(0);
+      for(let a=0;a<n;a++){const j=act[a];for(let bb=0;bb<n;bb++){const k=act[bb];let s=0;for(let mm=0;mm<3;mm++)s+=wm[mm]*co[j][mm]*co[k][mm];if(j===k){const an=Math.max(ancOf(free[j].f),5);s+=lam/(an*an);}H[a][bb]=s;}let rb=0;for(let mm=0;mm<3;mm++)rb+=wm[mm]*co[j][mm]*rs[mm];const an=Math.max(ancOf(free[j].f),5);rb+=lam/(an*an)*ancOf(free[j].f);b[a]=rb;}
+      const sol=solveLinear(H,b),xa={};act.forEach((j,a)=>xa[j]=sol[a]);let w=-1,wv=-1e-6;act.forEach(j=>{if(xa[j]<wv){wv=xa[j];w=j;}});if(w<0){act.forEach(j=>x[j]=Math.max(0,xa[j]));break;}x[w]=0;act=act.filter(j=>j!==w);if(!act.length)break;}
+    free.forEach((i,j)=>g.set(i,Math.round(x[j])));}
+  return g;}
+function dayTotals(g){let P=0,M=0,C=0,K=0;MEALS.forEach(m=>m.items.forEach(it=>{const gg=g.get(it)??0;P+=it.f.p*gg/100;M+=it.f.m*gg/100;C+=it.f.c*gg/100;K+=kc100(it.f)*gg/100;}));return{P,M,C,K};}
+function errOf(tot,T){return 3*Math.abs(tot.P-T.P)/Math.max(T.P,1)+1.5*Math.abs(tot.M-T.M)/Math.max(T.M,1)+Math.abs(tot.C-T.C)/Math.max(T.C,1);}
+function solveDay(){const T=curTargets();const all=[];MEALS.forEach(m=>m.items.forEach(it=>all.push(it)));const g=solveItems(all,T);
+  MEALS.forEach(m=>m.items.forEach(it=>{const gg=g.get(it)??0;it.g=gg;it.P=it.f.p*gg/100;it.M=it.f.m*gg/100;it.C=it.f.c*gg/100;it.K=kc100(it.f)*gg/100;}));
+  savePlan();renderMealCards();summary(T,g);}
+function summary(T,g){const tot=dayTotals(g),P=tot.P,M=tot.M,C=tot.C,K=tot.K;$('dayResult').style.display='block';
+  const row=(l,v,t,u)=>{const pct=Math.min(100,t>0?v/t*100:0),off=Math.abs(v-t)/(t||1),col=off<.05?'var(--ok)':off<.12?'var(--warn)':'var(--bad)';
+    return `<div class="srow"><div class="lab">${l}</div><div><div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div><div class="num">${v.toFixed(0)}<span style="color:var(--mut)"> / ${t} ${u}</span></div></div>`;};
+  $('bars').innerHTML=row('Protein',P,T.P,'g')+row('Masti',M,T.M,'g')+row('UH',C,Math.max(0,T.C),'g')+row('kcal',K,T.K,'');
+  let w=[];if(T.P-P>10)w.push('Protein '+ (T.P-P).toFixed(0)+' g ispod cilja — dodaj proteinski izvor.');
+  if(P-T.P>12)w.push('Protein '+(P-T.P).toFixed(0)+' g iznad — smanji fiksirane proteine.');
+  if(M-T.M>10)w.push('Masti '+(M-T.M).toFixed(0)+' g iznad cilja.');
+  MEALS.forEach(m=>m.items.forEach(i=>{if(i.g>700)w.push(i.f.n+': '+i.g+' g — razmotri gušći izvor.');}));
+  $('warns').innerHTML=w.length?w.map(t=>`<div class="warn">⚠ ${t}</div>`).join(''):'<div class="warn good">✓ Dan se uklapa u cilj.</div>';
+  renderSwaps(T,g);}
+/* ===== swap suggestions ===== */
+function renderSwaps(T,gBase){const baseTot=dayTotals(gBase),e0=errOf(baseTot,T);const found=[];
+  MEALS.forEach((meal,mi)=>{meal.items.forEach(it=>{if(it.fixed)return;
+    const cands=DB.filter(d=>d.cat===it.f.cat&&d.n!==it.f.n&&(d.meals?d.meals[meal.type]:1));
+    cands.forEach(cand=>{const trial=[];MEALS.forEach(mm=>mm.items.forEach(x=>trial.push(x===it?{...it,f:{n:cand.n,p:cand.p,m:cand.m,c:cand.c,cat:cand.cat,meals:cand.meals}}:x)));
+      const g=solveItems(trial,T),tot=dayTotals2(trial,g),e=errOf(tot,T);
+      if(e<e0-0.05)found.push({mi,from:it.f.n,to:cand.n,e,id:it.id});});});});
+  found.sort((a,b)=>a.e-b.e);const seen=new Set(),top=[];for(const s of found){if(seen.has(s.mi+'|'+s.from))continue;seen.add(s.mi+'|'+s.from);top.push(s);if(top.length>=3)break;}
+  $('swaps').innerHTML=top.length?('<div class="hint" style="margin-top:12px">Predlozi zamene (bolje pogađaju cilj):</div>'+top.map(s=>`<div class="swap"><div class="t">U obroku <b>${MEALS[s.mi].name}</b>: zameni <b>${s.from}</b> → <b>${s.to}</b></div><button class="btn" onclick="applySwap(${s.mi},${s.id},'${s.to.replace(/'/g,"\\'")}')">Primeni</button></div>`).join('')):'';}
+function dayTotals2(items,g){let P=0,M=0,C=0,K=0;items.forEach(it=>{const gg=g.get(it)??0;P+=it.f.p*gg/100;M+=it.f.m*gg/100;C+=it.f.c*gg/100;K+=kc100(it.f)*gg/100;});return{P,M,C,K};}
+function applySwap(mi,id,to){const cand=DB.find(d=>d.n===to);const it=MEALS[mi].items.find(x=>x.id===id);if(!cand||!it)return;
+  it.f={n:cand.n,p:cand.p,m:cand.m,c:cand.c,cat:cand.cat,meals:cand.meals};savePlan();solveDay();}
+
+/* ===== progress ===== */
+let WL=[],phaseStart=null,PHIST=[],MEASLOG=[];
+const MEAS={m:[['vrat','Vrat'],['grudi','Grudi'],['struk','Struk'],['bokovi','Bokovi'],['ruka','Nadlaktica'],['noga','Butina']],
+            f:[['grudi','Grudi'],['struk','Struk'],['kuk','Kuk'],['noga','Butina'],['ruka','Nadlaktica']]};
+const measFields=()=>MEAS[prof.sex==='f'?'f':'m'];
+function avgWin(ref,fromD,toD){const r=new Date(ref);const s=WL.filter(x=>{const a=(r-new Date(x.date))/864e5;return a>=fromD&&a<toD;});return s.length?s.reduce((q,x)=>q+x.avg,0)/s.length:null;}
+function pmsWin(ref,fromD,toD){const r=new Date(ref);return prof.sex==='f'&&WL.some(x=>{const a=(r-new Date(x.date))/864e5;return a>=fromD&&a<toD&&x.pms;});}
+function renderWeightChart(){const el=$('wChart');if(!el)return;if(WL.length<2){el.innerHTML='';return;}
+  const W=320,H=150,pad=26,n=WL.length,vals=WL.map(x=>x.avg);let mn=Math.min(...vals),mx=Math.max(...vals);if(mx-mn<1){mx+=.5;mn-=.5;}const rng=mx-mn;
+  const X=i=>pad+(W-2*pad)*(n===1?.5:i/(n-1)),Y=v=>pad+(H-2*pad)*(1-(v-mn)/rng);
+  const pts=WL.map((x,i)=>`${X(i).toFixed(1)},${Y(x.avg).toFixed(1)}`).join(' ');
+  const dots=WL.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.avg).toFixed(1)}" r="3" fill="${x.pms?'#ffb14e':'#c7f464'}"/>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#2c3326"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#2c3326"/><text x="${pad-5}" y="${(Y(mx)+4).toFixed(1)}" fill="#8d977f" font-size="9" text-anchor="end" font-family="DM Mono">${mx.toFixed(1)}</text><text x="${pad-5}" y="${(Y(mn)+4).toFixed(1)}" fill="#8d977f" font-size="9" text-anchor="end" font-family="DM Mono">${mn.toFixed(1)}</text><polyline points="${pts}" fill="none" stroke="#a6e02e" stroke-width="2"/>${dots}<text x="${pad}" y="${H-7}" fill="#8d977f" font-size="8" font-family="DM Mono">${WL[0].date.slice(5)}</text><text x="${W-pad}" y="${H-7}" fill="#8d977f" font-size="8" text-anchor="end" font-family="DM Mono">${WL[n-1].date.slice(5)}</text></svg>`;}
+function addWeight(){const d=$('wDate').value||new Date().toISOString().slice(0,10),v=+$('wVal').value;if(!v)return;
+  WL=WL.filter(x=>x.date!==d);WL.push({date:d,avg:v,pms:prof.sex==='f'&&$('wPms').checked});WL.sort((a,b)=>a.date.localeCompare(b.date));$('wVal').value='';if($('wPms'))$('wPms').checked=false;sset(KEYS.wl,WL);flash('sv3');renderProgress();}
+function delWeight(d){WL=WL.filter(x=>x.date!==d);sset(KEYS.wl,WL);renderProgress();}
+function renderProgress(){renderWeightChart();const tb=$('weightTable');
+  if(!WL.length)tb.innerHTML='<div class="hint">Još nema unosa.</div>';
+  else tb.innerHTML='<table class="wl"><tr><th>Datum</th><th>kg</th><th>Δ dan</th><th></th></tr>'+WL.map((x,i)=>{const dl=i>0?(x.avg-WL[i-1].avg):null;return `<tr><td>${x.date}${x.pms?' 🟠':''}</td><td>${x.avg.toFixed(1)}</td><td>${dl==null?'–':(dl>0?'+':'')+dl.toFixed(2)}</td><td><button class="rm" onclick="delWeight('${x.date}')">🗑</button></td></tr>`;}).join('')+'</table>';
+  const box=$('adaptBox');
+  if(!WL.length)box.innerHTML='<div class="note">Unesi težinu da krene praćenje.</div>';
+  else{const last=WL[WL.length-1].date,span=(new Date(last)-new Date(WL[0].date))/864e5;
+    if(span<14)box.innerHTML='<div class="note">📅 Prati još ~'+Math.max(1,Math.ceil(14-span))+' dana — prva korekcija ide posle 2 nedelje praćenja, pa se procenjuje nedeljno.</div>';
+    else{const cur=avgWin(last,0,7),prev=avgWin(last,7,14);
+      if(cur==null||prev==null)box.innerHTML='<div class="warn">Premalo dnevnih unosa u poslednje 2 nedelje za pouzdan trend — unosi težinu svaki dan.</div>';
+      else{const weekly=cur-prev,ct=calorieTarget(prof),targetRate=(prof.rate/100)*prof.w,gap=weekly-targetRate;
+        if(pmsWin(last,0,7))box.innerHTML='<div class="warn">🟠 U poslednjih 7 dana ima PMS/menstruacija — voda može da maskira trend. Sačekaj da prođe pre korekcije kalorija.</div>';
+        else if(prof.phase==='reverse'){const step=prof.audience==='advanced'?50:80;
+          box.innerHTML=(weekly<=0.001*prof.w?`<div class="warn good">Težina stabilna (${weekly>=0?'+':''}${weekly.toFixed(2)} kg/ned) — reverse korak: +${step} kcal.</div><button class="btn ghost" style="margin-top:8px" onclick="reverseStep(${step})">Primeni +${step} kcal</button>`:`<div class="warn">Težina raste (+${weekly.toFixed(2)} kg/ned) — zadrži kalorije ovu nedelju pre sledećeg koraka.</div>`);}
+        else{let adj=Math.round(-gap*7700/7/25)*25;adj=Math.max(-200,Math.min(200,adj));
+          if(Math.abs(gap)<0.0015*prof.w)box.innerHTML=`<div class="warn good">Trend ${weekly>=0?'+':''}${weekly.toFixed(2)} kg/ned u skladu s ciljem (${targetRate.toFixed(2)}). Bez izmene — proceni ponovo za 7 dana.</div>`;
+          else if(adj!==0)box.innerHTML=`<div class="warn">📐 Trend ${weekly>=0?'+':''}${weekly.toFixed(2)} kg/ned (cilj ${targetRate.toFixed(2)}). Predlog: ${adj>0?'+':''}${adj} kcal → ~${ct.kcal+adj}.</div><button class="btn ghost" style="margin-top:8px" onclick="applyAdj(${adj})">Primeni ${adj>0?'+':''}${adj} kcal</button>`;
+          else box.innerHTML=`<div class="warn good">Blizu cilja — proceni ponovo za 7 dana.</div>`;}}}}
+  renderMeas();renderPhase();}
+function renderMeasForm(){const f=$('measForm');if(!f)return;const flds=measFields();
+  f.innerHTML='<div class="grid g3" style="margin-top:8px">'+flds.map(([k,l])=>`<div class="fld"><label>${l}</label><input class="measIn" data-k="${k}" type="number" step="0.1"></div>`).join('')+'</div><div class="addgrid" style="grid-template-columns:1fr auto;margin-top:8px"><input id="measDate" type="date"><button class="btn" onclick="addMeas()">+ upiši obime</button></div>';
+  const d=$('measDate');if(d)d.value=new Date().toISOString().slice(0,10);f.dataset.sex=prof.sex;}
+function renderMeas(){const f=$('measForm');if(!f)return;if(f.dataset.sex!==prof.sex)renderMeasForm();renderMeasTable();}
+function addMeas(){const vals={};document.querySelectorAll('.measIn').forEach(i=>{const v=+i.value;if(v)vals[i.dataset.k]=v;});if(!Object.keys(vals).length)return;
+  const d=$('measDate').value||new Date().toISOString().slice(0,10);MEASLOG=MEASLOG.filter(x=>x.date!==d);MEASLOG.push({date:d,vals});MEASLOG.sort((a,b)=>a.date.localeCompare(b.date));sset(KEYS.meas,MEASLOG);flash('svMeas');document.querySelectorAll('.measIn').forEach(i=>i.value='');renderMeasTable();}
+function delMeas(d){MEASLOG=MEASLOG.filter(x=>x.date!==d);sset(KEYS.meas,MEASLOG);renderMeasTable();}
+function renderMeasTable(){const t=$('measTable');if(!t)return;if(!MEASLOG.length){t.innerHTML='<div class="hint" style="margin-top:8px">Još nema unosa obima.</div>';return;}
+  const flds=measFields();let h='<table class="wl" style="margin-top:10px"><tr><th>Datum</th>'+flds.map(f=>`<th>${f[1]}</th>`).join('')+'<th></th></tr>';
+  MEASLOG.forEach((row,i)=>{const prev=i>0?MEASLOG[i-1]:null;h+='<tr><td>'+row.date+'</td>'+flds.map(([k])=>{const v=row.vals[k];if(v==null)return '<td>–</td>';let dl='';if(prev&&prev.vals[k]!=null){const x=v-prev.vals[k];dl=` <span style="color:${x<0?'var(--ok)':x>0?'var(--warn)':'var(--mut)'}">(${x>0?'+':''}${x.toFixed(1)})</span>`;}return `<td>${v.toFixed(1)}${dl}</td>`;}).join('')+`<td><button class="rm" onclick="delMeas('${row.date}')">🗑</button></td></tr>`;});
+  t.innerHTML=h+'</table>';}
+function applyAdj(adj){const ct=calorieTarget(prof);if(prof.mode==='manual'){prof.manualKcal=ct.kcal+adj;$('manualKcal').value=prof.manualKcal;}
+  else{const newDelta=(ct.kcal+adj)-ct.tdee,newRate=+(newDelta*7/7700/prof.w*100).toFixed(2),rb=rateBand(prof);prof.rate=Math.max(rb.min,Math.min(rb.max,newRate));$('rate').value=prof.rate;}
+  sset(KEYS.prof,prof);renderCilj();renderMealTargets();renderProgress();alert('Kalorije ažurirane (vidi Cilj).');}
+function reverseStep(step){if(prof.mode!=='manual'){setMode('manual');}prof.manualKcal=(calorieTarget(prof).kcal)+step;$('manualKcal').value=prof.manualKcal;sset(KEYS.prof,prof);renderCilj();renderMealTargets();renderProgress();alert('Reverse korak primenjen: +'+step+' kcal.');}
+function startPhase(){const ct=calorieTarget(prof),m=macros(prof,ct.kcal),d=new Date().toISOString().slice(0,10),lbl={cut:'Cut',maintain:'Održavanje',gain:'Lean gain',recomp:'Rekompozicija',reverse:'Reverse'}[prof.phase];
+  PHIST.push({phase:prof.phase,date:d,kcal:ct.kcal,P:m.P,F:m.F,C:m.C,aud:prof.audience});phaseStart={phase:prof.phase,date:d};
+  sset(KEYS.phist,PHIST);sset(KEYS.ph,phaseStart);renderPhase();$('phaseStartHint').textContent='✓ Upisano: '+lbl+' od '+d+' ('+ct.kcal+' kcal).';}
+function renderPhase(){const box=$('phaseBox');if(!box)return;const LB={cut:'Cut',maintain:'Održavanje',gain:'Lean gain',recomp:'Rekompozicija',reverse:'Reverse'};let h='';
+  if(PHIST.length){h+='<div class="hint" style="margin-bottom:6px">Istorija faza:</div>'+PHIST.map((p,i)=>{const end=i<PHIST.length-1?PHIST[i+1].date:'sada';return `<div class="frow"><span class="fname"><b style="color:var(--lime)">${LB[p.phase]}</b> <span class="pill">${p.date} → ${end}</span></span><span class="mtarget">${p.kcal} kcal · ${p.P}P/${p.F}M/${p.C}UH</span></div>`;}).join('');}
+  else h+='<div class="hint">Još nema upisanih faza. Na kartici Cilj klikni „Započni / promeni fazu".</div>';
+  if(phaseStart){const start=new Date(phaseStart.date),wks=Math.floor((new Date()-start)/(7*864e5));
+    if(phaseStart.phase==='cut'){const block=prof.audience==='advanced'?5:8;
+      if(wks>=block)h+=`<div class="warn">🔄 ${wks} ned. cuta — vreme za diet break: ${prof.audience==='advanced'?'1–2':'1'} ned. na održavanju (~${calorieTarget({...prof,mode:'auto',rate:0}).kcal} kcal), pa nastavi.</div>`;
+      else h+=`<div class="hint" style="margin-top:6px">Sledeći diet break preporučen oko ${block}. nedelje cuta (sad: ${wks}).</div>`;}
+    if(phaseStart.phase==='reverse')h+=`<div class="note">Reverse: svake nedelje stabilne težine dodaj mali korak kalorija (vidi check-in iznad).</div>`;}
+  box.innerHTML=h;}
+
+/* ===== UI wiring ===== */
+function syncAll(save=true){readProfile();syncProteinSlider();applyAudienceUI();renderCilj();renderMealTargets();renderMealCards();if(save){sset(KEYS.prof,prof);flash('sv1');}}
+function setMode(m){prof.mode=m;$('modeAuto').classList.toggle('on',m==='auto');$('modeManual').classList.toggle('on',m==='manual');$('autoBox').style.display=m==='auto'?'block':'none';$('manualBox').style.display=m==='manual'?'block':'none';syncAll();}
+function setSplit(s){prof.split=s;$('splitFat').classList.toggle('on',s==='fatfloor');$('splitRatio').classList.toggle('on',s==='ratio');$('fatBox').style.display=s==='fatfloor'?'block':'none';$('ratioBox').style.display=s==='ratio'?'block':'none';syncAll();}
+function setAud(a){prof.audience=a;defaultsForPhase();$('rate').value=prof.rate;$('ppk').value=prof.ppk;$('fpk').value=prof.fpk;syncAll();}
+['sex','age','h','w','bf','act','rate','ppk','fpk','carbPct','manualKcal'].forEach(id=>$(id).addEventListener('input',()=>syncAll()));
+$('phase').addEventListener('change',()=>{prof.phase=$('phase').value;if(prof.phase==='reverse'&&prof.mode!=='manual')setMode('manual');defaultsForPhase();$('rate').value=prof.rate;$('ppk').value=prof.ppk;$('fpk').value=prof.fpk;syncAll();$('phaseStartHint').textContent='Klikni „Započni / promeni fazu" da upišeš ovu fazu u istoriju.';});
+$('audGen').onclick=()=>setAud('general');$('audAdv').onclick=()=>setAud('advanced');
+$('modeAuto').onclick=()=>setMode('auto');$('modeManual').onclick=()=>setMode('manual');
+$('splitFat').onclick=()=>setSplit('fatfloor');$('splitRatio').onclick=()=>setSplit('ratio');
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));$('p-'+b.dataset.t).classList.add('on');if(b.dataset.t==='plan'){renderMealCards();renderTpls();}if(b.dataset.t==='napredak')renderProgress();});
+
+/* ===== init ===== */
+(async function(){
+  const sp=await sget(KEYS.prof);if(sp)prof=Object.assign(prof,sp);
+  $('sex').value=prof.sex;$('age').value=prof.age;$('h').value=prof.h;$('w').value=prof.w;if(prof.bf)$('bf').value=prof.bf;$('act').value=prof.act;$('phase').value=prof.phase;$('manualKcal').value=prof.manualKcal;$('carbPct').value=prof.carbPct;
+  const sd=await sget(KEYS.db);DB=(sd&&sd.length)?sd:DEFAULTS.map(f=>({...f,meals:{...f.meals}}));DB.forEach(f=>{if(!f.meals)f.meals={...M_ALL};});if(!sd)sset(KEYS.db,DB);sortDB();
+  const sc=await sget(KEYS.cfg);if(sc)cfg=sc;$('nMeals').value=cfg.n;
+  WL=await sget(KEYS.wl)||[];phaseStart=await sget(KEYS.ph);TPL=await sget(KEYS.tpl)||[];MEASLOG=await sget(KEYS.meas)||[];PHIST=await sget(KEYS.phist)||[];
+  $('wDate').value=new Date().toISOString().slice(0,10);
+  // UI states
+  $('audGen').classList.toggle('on',prof.audience!=='advanced');$('audAdv').classList.toggle('on',prof.audience==='advanced');
+  $('modeAuto').classList.toggle('on',prof.mode!=='manual');$('modeManual').classList.toggle('on',prof.mode==='manual');$('autoBox').style.display=prof.mode==='manual'?'none':'block';$('manualBox').style.display=prof.mode==='manual'?'block':'none';
+  $('splitFat').classList.toggle('on',prof.split!=='ratio');$('splitRatio').classList.toggle('on',prof.split==='ratio');$('fatBox').style.display=prof.split==='ratio'?'none':'block';$('ratioBox').style.display=prof.split==='ratio'?'block':'none';
+  syncProteinSlider();$('rate').value=prof.rate;$('ppk').value=prof.ppk;$('fpk').value=prof.fpk;
+  ensureMeals();fillTrainSelect();
+  const spl=await sget(KEYS.plan);
+  if(spl&&spl.length)spl.forEach((m,mi)=>{if(!MEALS[mi])return;MEALS[mi].name=m.name||MEALS[mi].name;m.items.forEach(it=>{if(DB.find(f=>f.n===it.n))addItem(mi,it.n,it.fixed,it.fixedG);});});
+  else[[0,"Jaja (cela)",true,200],[0,"Integralni hleb"],[1,"Pileća prsa"],[1,"Pirinač (suv)"],[1,"Frikom meksička",true,200],[1,"Maslinovo ulje"],[2,"Whey protein",true,60],[2,"Balans kefir",true,250],[2,"Orasi"],[2,"Banana"]].forEach(s=>{if(MEALS[s[0]]&&DB.find(f=>f.n===s[1]))addItem(s[0],s[1],s[2]||false,s[3]||0);});
+  applyAudienceUI();renderCilj();renderDB();renderMealCards();renderProgress();renderTpls();
+})();
+</script>
